@@ -2,7 +2,6 @@ from uuid import UUID
 
 import httpx
 from fastapi import APIRouter, Depends, Response, status
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_session, get_storage
@@ -110,29 +109,3 @@ async def delete_owned_workspace(
     )
     session.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
-
-
-@router.post("/demo", response_model=WorkspaceOut, status_code=status.HTTP_201_CREATED)
-def try_demo(
-    actor: Actor = Depends(require_actor),
-    session: Session = Depends(get_session),
-    storage: SupabaseStorage = Depends(get_storage),
-) -> WorkspaceOut:
-    """Copy the demo workspace into the student's own account (one copy per student)."""
-    from app.db.models import Profile
-    from app.services.demo import create_demo_workspace
-
-    locale = (
-        session.scalar(select(Profile.selected_locale).where(Profile.id == actor.user_id)) or "en"
-    )
-    workspace = create_demo_workspace(session, actor.user_id, storage, locale)
-    audit(
-        session,
-        action="workspace.demo",
-        resource_type="workspace",
-        student_id=actor.user_id,
-        workspace_id=workspace.id,
-        resource_id=workspace.id,
-    )
-    session.commit()
-    return WorkspaceOut.model_validate(workspace, from_attributes=True)

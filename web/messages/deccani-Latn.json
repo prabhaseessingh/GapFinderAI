@@ -165,8 +165,6 @@
     "feature6Point1": "General knowledge se jawaab nahi — kami saaf bataate",
     "feature6Point2": "English, Hindi, Punjabi aur Telugu mein voice",
     "feature6Point3": "Tasveeron ko kabhi source nahi maante",
-    "faq6Q": "Kya bina kuch upload kiye try kar sakte?",
-    "faq6A": "Haan. Sign up karo aur demo workspace kholo: GapFinder ke liye likhe Class 10 Science ke sample notes, syllabus aur practice paper — jaanch, report, plan aur explanation ke liye tayyaar. Yeh aapke account mein ek private copy hai.",
     "faq7Q": "Kya tasveeraan aur voice wale jawaab bharose ke hai?",
     "faq7A": "Likha hua jawaab aur uske quotes hi asli bunyaad hai. Voice wohi jawaab padh ke sunaati. Tasveeraan sirf aapke quote kiye sources ki baaton se banti, AI se bani bataayi jaati aur kabhi source nahi maani jaati; aapki PDF mein apni tasveer ho toh GapFinder wohi dikhaata.",
     "film": {
@@ -266,11 +264,7 @@
     "deleteTitle": "“{title}” mitana?",
     "deleteBody": "Isse workspace, har upload ki file, nikala text aur topic map hamesha ke liye mit jaayenge. Wapas nahi aa sakte.",
     "deleteConfirm": "Hamesha ke liye mitao",
-    "deleting": "Mit raa…",
-    "demoTry": "Demo workspace try karo",
-    "demoCreating": "Demo tayyaar ho raha…",
-    "demoBadge": "Demo",
-    "demoHint": "Abhi koi file nahi? Demo workspace mein Class 10 Science ke sample notes, syllabus aur practice paper hai — jaanch, explanation aur plan ke liye tayyaar."
+    "deleting": "Mit raa…"
   },
   "Workspace": {
     "materials": "Material",
@@ -280,9 +274,7 @@
     "report": "Gap Report",
     "plan": "Plan",
     "progress": "Progress",
-    "explain": "Samjho",
-    "demoBadge": "Demo",
-    "demoNotice": "GapFinder demo ke liye likha hua sample material — kisi kitaab ya asli exam se nahi. Yahan aap jo bhi karte woh aapke account tak private hai."
+    "explain": "Samjho"
   },
   "Materials": {
     "title": "Study material",
@@ -429,6 +421,7 @@
     "reasons": {
       "INSUFFICIENT_WORKSPACE_EVIDENCE": "Kaam karne ku kaafi syllabus text nahi hai.",
       "PROVIDER_UNAVAILABLE": "AI service busy hai. Ek minute baad koshish karo.",
+      "NO_PAST_PAPER_QUESTIONS": "Aapke purane paperon mein koi sawaal nahi mila. Dekho ke file padhne laayak text waala question paper hai.",
       "ALREADY_RUNNING": "Ek aur kaam pehle se chal raa.",
       "QUEUE_UNAVAILABLE": "Background service nahi mili.",
       "GROQ_NOT_CONFIGURED": "Is server pe AI features set nahi hai.",

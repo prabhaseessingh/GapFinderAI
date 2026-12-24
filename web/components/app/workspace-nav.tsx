@@ -31,9 +31,7 @@ export function WorkspaceHeader({workspaceId}: {workspaceId: string}) {
     <div className="flex flex-col gap-5 border-b border-line pb-1">
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-2xl sm:text-3xl">{workspace.title}</h1>
-        {workspace.demo_source && <Badge tone="info">{t('demoBadge')}</Badge>}
       </div>
-      {workspace.demo_source && <p className="-mt-2 text-sm text-muted">{t('demoNotice')}</p>}
       <nav aria-label={t('tabsLabel')} className="-mb-px flex gap-1 overflow-x-auto">
         {SECTIONS.map(({slug, icon: Icon}) => {
           const href = `/app/w/${workspaceId}/${slug}`;

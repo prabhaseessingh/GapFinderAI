@@ -2,9 +2,11 @@
 
 Groq proposes; code verifies: every question text must be a quote of its cited chunk, every
 mapped topic must be an approved topic of the same workspace, and student mappings always win.
+A reply that is still partly wrong after a retry keeps its verified parts; the rest is dropped.
 """
 
 from collections.abc import Sequence
+from collections.abc import Set as AbstractSet
 from uuid import UUID
 
 from sqlalchemy import delete, select
@@ -12,7 +14,12 @@ from sqlalchemy.orm import Session
 
 from app.db.models import Document, PastPaperQuestion, PastPaperQuestionTopic, Topic
 from app.providers.groq import UNTRUSTED_SOURCE_RULE, AiCallContext, GroqProvider, source_block
-from app.schemas.topics import PastPaperMapping, PastPaperQuestionOut, PastPaperSegmentation
+from app.schemas.topics import (
+    PastPaperMapping,
+    PastPaperQuestionOut,
+    PastPaperSegmentation,
+    QuestionTopicAssignment,
+)
 from app.services.retrieval import (
     EvidenceItem,
     normalize_text,
@@ -23,21 +30,33 @@ from app.services.topics import batch_evidence, recompute_importance
 from app.services.workspaces import require_workspace_owner
 
 SEGMENT_PROMPT_VERSION = "segment-past-paper-v1"
-MAP_PROMPT_VERSION = "map-past-paper-v1"
+MAP_PROMPT_VERSION = "map-past-paper-v2"
 SEGMENT_BATCH_CHARS = 12_000
 MAP_BATCH_QUESTIONS = 40
+MAX_TOPICS_PER_QUESTION = 3
 
 
-def validate_segmentation(result: PastPaperSegmentation, batch: Sequence[EvidenceItem]) -> None:
+class NoPastPaperQuestions(RuntimeError):
+    """There is nothing to match: no past paper of the workspace has any questions."""
+
+
+def validate_segmentation(
+    result: PastPaperSegmentation, batch: Sequence[EvidenceItem], *, salvage: bool = False
+) -> None:
     chunks = {item.chunk_id: item.original_quote for item in batch}
+    quoted = []
     for question in result.questions:
-        source = chunks.get(question.chunk_id)
-        if source is None or not quote_in_source(question.quote, source):
-            raise ValueError("INVALID_QUESTION_QUOTE")
+        # Marks and year are optional: an impossible value (often 0) means "not printed".
         if question.marks is not None and not 0 < question.marks <= 1000:
-            raise ValueError("INVALID_QUESTION_MARKS")
+            question.marks = None
         if question.year is not None and not 1900 <= question.year <= 2200:
-            raise ValueError("INVALID_QUESTION_YEAR")
+            question.year = None
+        source = chunks.get(question.chunk_id)
+        if source is not None and quote_in_source(question.quote, source):
+            quoted.append(question)
+    if len(quoted) < len(result.questions) and not (salvage and quoted):
+        raise ValueError("INVALID_QUESTION_QUOTE")
+    result.questions = quoted
 
 
 def segment_document(
@@ -99,6 +118,7 @@ def segment_document(
                 )
             ),
             validate=lambda r, b=batch: validate_segmentation(r, b),  # type: ignore[misc]
+            salvage=lambda r, b=batch: validate_segmentation(r, b, salvage=True),  # type: ignore[misc]
         )
         pages = {item.chunk_id: item.page_start for item in batch}
         for question in result.questions:
@@ -127,13 +147,49 @@ def segment_document(
 
 
 def validate_mapping(
-    result: PastPaperMapping, question_ids: set[UUID], topic_ids: set[UUID]
+    result: PastPaperMapping,
+    question_ids: AbstractSet[str],
+    topic_ids: AbstractSet[str],
+    *,
+    salvage: bool = False,
 ) -> None:
+    """One assignment per question, known topics only, so no link can be stored twice."""
+    unknown = False
+    merged: dict[str, list[str]] = {}
     for assignment in result.assignments:
         if assignment.question_id not in question_ids:
-            raise ValueError("UNKNOWN_QUESTION")
-        if any(topic_id not in topic_ids for topic_id in assignment.topic_ids):
-            raise ValueError("UNKNOWN_TOPIC")
+            unknown = True
+            continue
+        topics = merged.setdefault(assignment.question_id, [])
+        for topic_id in assignment.topic_ids:
+            if topic_id not in topic_ids:
+                unknown = True
+            elif topic_id not in topics:
+                topics.append(topic_id)
+    if (unknown or merged.keys() != question_ids) and not (salvage and merged):
+        raise ValueError("INCOMPLETE_MAPPING")
+    result.assignments = [
+        QuestionTopicAssignment(question_id=question, topic_ids=topics[:MAX_TOPICS_PER_QUESTION])
+        for question, topics in merged.items()
+    ]
+
+
+def unread_past_papers(session: Session, workspace_id: UUID) -> list[UUID]:
+    """Processed past papers without questions, e.g. because the AI was unavailable that day."""
+    return list(
+        session.scalars(
+            select(Document.id)
+            .where(
+                Document.workspace_id == workspace_id,
+                Document.material_role == "past_paper",
+                Document.state == "ready",
+                ~select(PastPaperQuestion.id)
+                .where(PastPaperQuestion.document_id == Document.id)
+                .exists(),
+            )
+            .order_by(Document.created_at)
+        )
+    )
 
 
 def map_questions_to_topics(
@@ -152,6 +208,8 @@ def map_questions_to_topics(
             .order_by(PastPaperQuestion.document_id, PastPaperQuestion.position)
         )
     )
+    if not questions:
+        raise NoPastPaperQuestions
     question_ids = {q.id for q in questions}
     # Student mappings win: those questions are not re-mapped by the model.
     student_mapped = (
@@ -175,11 +233,14 @@ def map_questions_to_topics(
     pending = [q for q in questions if q.id not in student_mapped]
     linked = 0
     if topics and pending:
-        topic_ids = {t.id for t in topics}
-        topic_list = "\n".join(f"- id={t.id} title={t.title!r}" for t in topics)
+        # Short ids: the model copies "T7" reliably, long UUIDs less so, and they cost tokens.
+        topic_ids = {f"T{n}": t.id for n, t in enumerate(topics, start=1)}
+        topic_list = "\n".join(
+            f"- id={key} title={t.title!r}" for key, t in zip(topic_ids, topics, strict=True)
+        )
         for start in range(0, len(pending), MAP_BATCH_QUESTIONS):
             batch = pending[start : start + MAP_BATCH_QUESTIONS]
-            batch_ids = {q.id for q in batch}
+            batch_ids = {f"Q{n}": q.id for n, q in enumerate(batch, start=1)}
             result = provider.structured(
                 AiCallContext(
                     "map_past_paper",
@@ -195,16 +256,26 @@ def map_questions_to_topics(
                     "topics it actually assesses, using only the ids listed above. Use an empty "
                     "list when no topic fits. Return one assignment per question_id.\n\n"
                     + source_block(
-                        [{"question_id": str(q.id), "text": q.question_text} for q in batch]
+                        [
+                            {"question_id": key, "text": q.question_text}
+                            for key, q in zip(batch_ids, batch, strict=True)
+                        ]
                     )
                 ),
-                validate=lambda r, ids=batch_ids: validate_mapping(r, ids, topic_ids),  # type: ignore[misc]
+                validate=lambda r, ids=batch_ids: validate_mapping(  # type: ignore[misc]
+                    r, ids.keys(), topic_ids.keys()
+                ),
+                salvage=lambda r, ids=batch_ids: validate_mapping(  # type: ignore[misc]
+                    r, ids.keys(), topic_ids.keys(), salvage=True
+                ),
             )
             for assignment in result.assignments:
-                for topic_id in dict.fromkeys(assignment.topic_ids):
+                for topic_id in assignment.topic_ids:
                     session.add(
                         PastPaperQuestionTopic(
-                            question_id=assignment.question_id, topic_id=topic_id, method="model"
+                            question_id=batch_ids[assignment.question_id],
+                            topic_id=topic_ids[topic_id],
+                            method="model",
                         )
                     )
                     linked += 1

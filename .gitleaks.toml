@@ -5,7 +5,7 @@
 useDefault = true
 
 [allowlist]
-description = "generated demo snapshot (embedding vectors trip entropy rules)"
+description = "removed demo snapshot, still in git history (embedding vectors trip entropy rules)"
 paths = [
   '''(^|/)api/demo/snapshot\.json$''',
 ]

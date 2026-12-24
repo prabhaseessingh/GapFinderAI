@@ -37,6 +37,5 @@ class WorkspaceOut(BaseModel):
     id: UUID
     title: str
     selected_locale: Locale
-    demo_source: str | None = None
     created_at: datetime
     updated_at: datetime

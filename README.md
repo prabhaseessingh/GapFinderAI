@@ -202,12 +202,6 @@ draft; rules decide.
       <sub>Workspace isolation enforced in the API and again by Postgres row-level security. Workspaces and accounts can be deleted immediately.</sub>
     </td>
     <td valign="top">
-      <img src="docs/assets/icons/demo.svg" width="24" height="24" alt=""> &nbsp;<strong>Ready-made demo</strong><br>
-      <sub>Original sample Class 10 Science material, copied privately into the user's own account so the full flow can be tried in minutes.</sub>
-    </td>
-  </tr>
-  <tr>
-    <td colspan="2" valign="top">
       <img src="docs/assets/icons/fairuse.svg" width="24" height="24" alt=""> &nbsp;<strong>Transparent fair use</strong><br>
       <sub>Clear daily limits per student: 10 diagnostics, 20 explanations, 10 voice requests and 10 illustrations.</sub>
     </td>
@@ -307,7 +301,7 @@ flowchart LR
 ## Repository structure
 
 ```
-api/        FastAPI application, Alembic migrations, policies, services, tests, evals, demo material
+api/        FastAPI application, Alembic migrations, policies, services, tests, evals
 worker/     Celery tasks: extraction, OCR, embeddings, AI jobs
 web/        Next.js application, BFF, message catalogs, Playwright and Vitest suites
 infra/      Local Docker Compose, Render deploy files, Cloudflare image Worker

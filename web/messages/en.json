@@ -165,8 +165,6 @@
     "feature6Point1": "Says so when your files aren't enough",
     "feature6Point2": "Voice in English, Hindi, Punjabi, Telugu",
     "feature6Point3": "Illustrations never count as sources",
-    "faq6Q": "Can I try it without uploading anything?",
-    "faq6A": "Yes. Sign up and open the demo workspace: sample Class 10 Science notes, a syllabus and a practice paper written for GapFinder, ready for diagnostics, reports, plans and Explain. It is a private copy in your own account.",
     "faq7Q": "Are the illustrations and voice answers reliable?",
     "faq7A": "The written answer and its quotes are the source of truth. Voice reads that answer aloud. Illustrations are drawn only from facts in your cited sources, labelled as AI-generated, and never counted as a source; when your PDF has its own figure, GapFinder shows that instead.",
     "film": {
@@ -266,11 +264,7 @@
     "deleteTitle": "Delete “{title}”?",
     "deleteBody": "This permanently deletes the workspace, every uploaded file, the extracted text and the topic map. This cannot be undone.",
     "deleteConfirm": "Delete permanently",
-    "deleting": "Deleting…",
-    "demoTry": "Try the demo workspace",
-    "demoCreating": "Setting up the demo…",
-    "demoBadge": "Demo",
-    "demoHint": "No files yet? The demo workspace has sample Class 10 Science notes, a syllabus and a practice paper, ready to quiz, explain and plan."
+    "deleting": "Deleting…"
   },
   "Workspace": {
     "materials": "Materials",
@@ -280,9 +274,7 @@
     "report": "Gap Report",
     "plan": "Plan",
     "progress": "Progress",
-    "explain": "Explain",
-    "demoBadge": "Demo",
-    "demoNotice": "Sample material written for the GapFinder demo — not from any textbook or real exam. Everything you do here is private to your account."
+    "explain": "Explain"
   },
   "Materials": {
     "title": "Study materials",
@@ -429,6 +421,7 @@
     "reasons": {
       "INSUFFICIENT_WORKSPACE_EVIDENCE": "There isn't enough syllabus text to work from.",
       "PROVIDER_UNAVAILABLE": "The AI service is busy. Please try again in a minute.",
+      "NO_PAST_PAPER_QUESTIONS": "No questions were found in your past papers. Check that the file is a question paper with readable text.",
       "ALREADY_RUNNING": "Another run is already in progress.",
       "QUEUE_UNAVAILABLE": "The background service was unavailable.",
       "GROQ_NOT_CONFIGURED": "AI features are not configured on this server.",

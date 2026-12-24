@@ -59,8 +59,9 @@ class PastPaperSegmentation(BaseModel):
 class QuestionTopicAssignment(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    question_id: UUID
-    topic_ids: list[UUID] = Field(max_length=3)
+    # Short ids ("Q1", "T1") used only within one call; code resolves them to rows.
+    question_id: str
+    topic_ids: list[str]
 
 
 class PastPaperMapping(BaseModel):

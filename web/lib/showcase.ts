@@ -1,7 +1,7 @@
 import type {GapLabel, PlanSession, QuizQuestion, Topic} from './api';
 
 /**
- * Example content for marketing previews only (mirrors the demo workspace, Class 10 Science).
+ * Example content for marketing previews only (Class 10 Science).
  * It is rendered through the real app components (TopicTree, ImportanceMeter, AnswerInput,
  * LabelBadge/MasteryBar, SessionLine, pipeline badges) so the landing page shows the actual UI.
  */

@@ -39,6 +39,13 @@ _REJECTION_HINTS = {
         "continuous passage from the source with that chunk_id: no '...', no joined fragments, "
         "no paraphrase."
     ),
+    "INVALID_QUESTION_QUOTE": (
+        "A question was not found word for word in its source. Copy each question exactly as "
+        "printed, as one continuous passage from the source with that chunk_id."
+    ),
+    "INCOMPLETE_MAPPING": (
+        "Return every question_id exactly once, and use only the question and topic ids given."
+    ),
     "CITATION_NOT_IN_EVIDENCE": "A citation used a chunk_id that is not among the sources. Use only the given chunk_ids.",
 }
 
@@ -275,8 +282,13 @@ class GroqProvider:
         tier: ModelTier = "fast",
         validate: Callable[[T], None] | None = None,
         attempts: int = 2,
+        salvage: Callable[[T], None] | None = None,
     ) -> T:
-        """Call Groq until output passes schema + `validate` (bounded), auditing every try."""
+        """Call Groq until output passes schema + `validate` (bounded), auditing every try.
+
+        On the last try `salvage`, if given, replaces `validate`: it may drop the invalid parts of
+        the output in place, and raises only when nothing usable is left.
+        """
         model = self.model_for(tier)
         schema = strict_schema(output)
         last_code = "GROQ_INVALID_OUTPUT"
@@ -289,8 +301,9 @@ class GroqProvider:
                     model, system, user + note, output.__name__.lower(), schema
                 )
                 parsed = output.model_validate_json(content)
-                if validate:
-                    validate(parsed)
+                check = salvage if salvage and attempt == attempts else validate
+                if check:
+                    check(parsed)
             except (ValidationError, ValueError) as error:
                 last_code = (
                     str(error)

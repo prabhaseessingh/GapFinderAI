@@ -91,7 +91,6 @@ export const routes: Route[] = [
   r('POST', 'profile/delete-account', schemas.deleteAccount),
   r('GET', 'workspaces'),
   r('POST', 'workspaces', schemas.createWorkspace),
-  r('POST', 'workspaces/demo'),
   r('PATCH', 'workspaces/:id', schemas.renameWorkspace),
   r('DELETE', 'workspaces/:id'),
   r('POST', 'documents/upload-intent', schemas.uploadIntent),

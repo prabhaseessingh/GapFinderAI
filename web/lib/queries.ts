@@ -82,13 +82,21 @@ export const usePastPaperQuestions = (workspaceId: string) =>
 
 export function useJob(workspaceId: string, job: 'propose' | 'map_past_papers' | 'segment_past_paper') {
   const client = useQueryClient();
+  const queryKey = keys.job(workspaceId, job);
   return useQuery({
-    queryKey: keys.job(workspaceId, job),
+    queryKey,
     queryFn: async () => {
       const status = await api<JobStatus>(`topics/workspace/${workspaceId}/jobs/${job}`);
-      if (status.state === 'succeeded') {
+      // A failed run may still have saved questions, so refresh after either outcome.
+      if (status.state === 'succeeded' || status.state === 'failed') {
         void client.invalidateQueries({queryKey: keys.topics(workspaceId)});
         void client.invalidateQueries({queryKey: keys.questions(workspaceId)});
+        // Reading and matching a past paper can each update the other's status. Only a new result
+        // refreshes it, so the two never keep refetching each other.
+        const other = job === 'map_past_papers' ? 'segment_past_paper' : job === 'segment_past_paper' ? 'map_past_papers' : null;
+        if (other && client.getQueryData<JobStatus>(queryKey)?.updated_at !== status.updated_at) {
+          void client.invalidateQueries({queryKey: keys.job(workspaceId, other)});
+        }
       }
       return status;
     },

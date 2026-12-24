@@ -85,6 +85,7 @@ class Workspace(Base):
     )
     title: Mapped[str] = mapped_column(String(120))
     selected_locale: Mapped[str] = mapped_column(Text, server_default="en")
+    # Unused since the demo was removed; kept so no live database needs changing.
     demo_source: Mapped[str | None] = mapped_column(String(40))
     created_at: Mapped[datetime] = _created()
     updated_at: Mapped[datetime] = _created()

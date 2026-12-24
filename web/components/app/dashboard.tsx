@@ -1,6 +1,6 @@
 'use client';
 
-import {ArrowRight, FlaskConical, FolderOpen, MoreHorizontal, Pencil, Plus, Trash2} from 'lucide-react';
+import {ArrowRight, FolderOpen, MoreHorizontal, Pencil, Plus, Trash2} from 'lucide-react';
 import {motion, useReducedMotion} from 'framer-motion';
 import {useFormatter, useLocale, useNow, useTranslations} from 'next-intl';
 import {useState, type FormEvent} from 'react';
@@ -130,7 +130,6 @@ function WorkspaceCard({workspace, index}: {workspace: Workspace; index: number}
             </MenuContent>
           </Menu>
         </div>
-        {workspace.demo_source && <Badge tone="info" className="mt-4 w-fit"><FlaskConical className="size-3" />{t('demoBadge')}</Badge>}
         <h2 className="mt-4 line-clamp-2 text-lg">
           <Link href={`/app/w/${workspace.id}/materials`} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">{workspace.title}</Link>
         </h2>

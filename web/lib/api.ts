@@ -14,7 +14,7 @@ export type Profile = {
   timezone: string | null;
   current_privacy_policy_version: string;
 };
-export type Workspace = {id: string; title: string; selected_locale: AppLocale; demo_source: string | null; created_at: string; updated_at: string};
+export type Workspace = {id: string; title: string; selected_locale: AppLocale; created_at: string; updated_at: string};
 export type StudyDocument = {
   id: string;
   workspace_id: string;
